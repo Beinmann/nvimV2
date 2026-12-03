@@ -46,65 +46,19 @@ return {
         go_out = 'H', -- parent, keep cursor in place
         go_out_plus = 'h', -- parent
       },
-      -- width_preview is recomputed on every open (see MiniFilesExplorerOpen below)
-      windows = { preview = true, width_focus = 40, width_nofocus = 22, width_preview = 70 },
+      -- No icons: names are coloured by type instead (see custom/ranger_files.lua)
+      content = { prefix = function() return '', nil end },
+      -- Real geometry is fixed by custom/ranger_files.lua (3 columns, 1:3:4); these small
+      -- widths just make sure mini.files allows three windows.
+      windows = { preview = true, max_number = 3, width_focus = 20, width_nofocus = 10, width_preview = 20 },
     },
     config = function(_, opts)
       local mf = require('mini.files')
       mf.setup(opts)
+      local ranger = require('custom.ranger_files')
+      ranger.setup(mf)
 
-      local group = vim.api.nvim_create_augroup('MiniFilesRanger', { clear = true })
-
-      -- Backdrop: blank full-screen float behind the explorer so the open file does not show
-      -- through. Its cells have no background of their own, so a transparent terminal stays
-      -- transparent.
-      local backdrop_win, backdrop_buf
-      local function close_backdrop()
-        if backdrop_win and vim.api.nvim_win_is_valid(backdrop_win) then
-          vim.api.nvim_win_close(backdrop_win, true)
-        end
-        if backdrop_buf and vim.api.nvim_buf_is_valid(backdrop_buf) then
-          vim.api.nvim_buf_delete(backdrop_buf, { force = true })
-        end
-        backdrop_win, backdrop_buf = nil, nil
-      end
-
-      vim.api.nvim_create_autocmd('User', {
-        group = group,
-        pattern = 'MiniFilesExplorerOpen',
-        callback = function()
-          -- preview takes ~45% of the screen, like ranger
-          mf.config.windows.width_preview = math.max(40, math.floor(vim.o.columns * 0.45))
-          close_backdrop()
-          backdrop_buf = vim.api.nvim_create_buf(false, true)
-          vim.bo[backdrop_buf].bufhidden = 'wipe'
-          backdrop_win = vim.api.nvim_open_win(backdrop_buf, false, {
-            relative = 'editor',
-            row = 0,
-            col = 0,
-            width = vim.o.columns,
-            height = math.max(1, vim.o.lines - vim.o.cmdheight),
-            style = 'minimal',
-            focusable = false,
-            zindex = 5, -- below mini.files windows
-          })
-          vim.wo[backdrop_win].winhighlight = 'Normal:Normal'
-        end,
-      })
-      vim.api.nvim_create_autocmd('User', {
-        group = group,
-        pattern = 'MiniFilesExplorerClose',
-        callback = close_backdrop,
-      })
-
-      -- keep the explorer windows opaque and fully inside the backdrop
-      vim.api.nvim_create_autocmd('User', {
-        group = group,
-        pattern = 'MiniFilesWindowOpen',
-        callback = function(args)
-          vim.wo[args.data.win_id].winblend = 0
-        end,
-      })
+      local group = vim.api.nvim_create_augroup('MiniFilesKeys', { clear = true })
 
       -- Hidden files: shown by default; `zh` toggles (ranger's key).
       local show_hidden = true
@@ -133,7 +87,9 @@ return {
         callback = function(args)
           local buf = args.data.buf_id
           local function map(lhs, rhs, desc) vim.keymap.set('n', lhs, rhs, { buffer = buf, desc = 'Files: ' .. desc }) end
-          map('<CR>', 'l', 'open / enter')
+          map('<CR>', function() mf.go_in { close_on_file = true } end, 'open file / enter directory')
+          map('h', function() ranger.go_out(true) end, 'parent directory')
+          map('H', function() ranger.go_out(false) end, 'parent directory (keep right columns)')
           map('zh', toggle_hidden, 'toggle hidden files')
           map('gh', function() mf.open(vim.uv.os_homedir(), false) end, 'go to home')
           map('gc', function() mf.open(vim.fn.getcwd(), false) end, 'go to cwd')
