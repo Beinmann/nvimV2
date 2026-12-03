@@ -112,7 +112,19 @@ local function start(buf, lang)
   if has_parser(lang) then pcall(vim.treesitter.start, buf, lang) end
 end
 
+-- Filetypes whose name differs from the vendored grammar. Without nvim-treesitter
+-- nothing registers these, so e.g. a `sh` buffer would look for a `sh` parser.
+local aliases = {
+  bash = { 'sh', 'zsh' },
+  tsx = { 'typescriptreact' },
+  javascript = { 'javascriptreact' },
+  git_config = { 'gitconfig' },
+}
+
 function M.setup()
+  for lang, fts in pairs(aliases) do
+    vim.treesitter.language.register(lang, fts)
+  end
   vim.api.nvim_create_autocmd('FileType', {
     group = vim.api.nvim_create_augroup('TreesitterSetup', { clear = true }),
     callback = function(ev)
