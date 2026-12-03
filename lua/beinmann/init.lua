@@ -1,5 +1,6 @@
 require("beinmann.set")
 require("beinmann.remap")
 require("beinmann.functions")
+require("beinmann.palette")
 -- require("beinmann.packer")
 require("beinmann.treesitter").setup()
