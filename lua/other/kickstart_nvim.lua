@@ -129,7 +129,21 @@ require('lazy').setup({
     opts = {
     },
     config = function()
+      -- Plain-text icons unless NVIM_NERD_ICONS is set (machines with a Nerd Font).
+      local nerd = (vim.env.NVIM_NERD_ICONS or '') ~= ''
+      local icons = nerd and {} or {
+        mappings = false,
+        keys = {
+          Up = 'Up ', Down = 'Down ', Left = 'Left ', Right = 'Right ',
+          C = 'C-', M = 'M-', D = 'D-', S = 'S-',
+          CR = 'Enter ', Esc = 'Esc ', NL = 'NL ', BS = 'BS ', Space = 'Space ', Tab = 'Tab ',
+          ScrollWheelDown = 'ScrollDown ', ScrollWheelUp = 'ScrollUp ',
+          F1 = 'F1 ', F2 = 'F2 ', F3 = 'F3 ', F4 = 'F4 ', F5 = 'F5 ', F6 = 'F6 ',
+          F7 = 'F7 ', F8 = 'F8 ', F9 = 'F9 ', F10 = 'F10 ', F11 = 'F11 ', F12 = 'F12 ',
+        },
+      }
       require("which-key").setup {
+        icons = icons,
         plugins = {
           marks = false,
           registers = false,

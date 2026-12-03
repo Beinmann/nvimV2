@@ -10,12 +10,10 @@ return {
     dependencies = {
       {
         'echasnovski/mini.icons',
-        -- Default folder glyph (U+F024B) is outside the BMP and often missing from
-        -- terminal font fallbacks; use the Font Awesome folder (U+F07B) instead.
+        -- Plain ASCII icons everywhere (no Nerd Font needed). Set NVIM_NERD_ICONS=1 on
+        -- machines that have a Nerd Font to get glyphs back.
         opts = {
-          -- No-font fallback: start nvim with NVIM_ASCII_ICONS=1 (or vim.g.have_nerd_font = false)
-          -- to get plain ASCII icons instead of tofu boxes when the terminal has no Nerd Font.
-          style = (vim.env.NVIM_ASCII_ICONS or vim.g.have_nerd_font == false) and 'ascii' or 'glyph',
+          style = (vim.env.NVIM_NERD_ICONS or '') ~= '' and 'glyph' or 'ascii',
           default = {
             directory = { glyph = '\u{f07b}' },
           },
